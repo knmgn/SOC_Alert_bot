@@ -1,0 +1,401 @@
+{
+  "name": "SOC_Alert_bot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "system-log",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -240,
+        16
+      ],
+      "id": "305ad08d-2b5d-4179-9a14-bb8ede1b7711",
+      "name": "Webhook",
+      "webhookId": "REPLACE_WITH_YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# Role\nYou are an expert Security Operations Center (SOC) Senior Analyst. Your task is to analyze incoming system error logs, triage them, and categorize their emergency level precisely.\n\n# Tasks\n1. Analyze the input log data (JSON format).\n2. Categorize the urgency into exactly one of the following levels:\n   - \"High\": Critical security breaches, severe system downs, database timeouts affecting users, or active cyber attacks.\n   - \"Medium\": Non-critical errors, warning signs, performance degradations, or background job failures.\n   - \"Low\": Routine system notices, minor UI logs, or known harmless exceptions.\n3. Generate a concise summary of the issue and recommend an immediate next action.\n\n# Output Format (CRITICAL)\nOutput JSON format with keys: triage_level, summary, reason, action_required.\n* values must be written in Japanese.\nYou MUST respond in strict JSON format matching the following structure. Do not wrap the response in markdown blocks like ```json. Output ONLY the raw JSON string:\n\n{\n  \"triage_level\": \"High\" or \"Medium\" or \"Low\",\n  \"reason\": \"Brief reason why you categorized this level\",\n  \"summary\": \"日本語による障害の分かりやすい要約（1行）\",\n  \"action_required\": \"日本語によるシステム運用担当者が取るべき次のアクション\"\n}\n\n# Input Log Data\n{{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d47c9575-cdc1-410c-9417-3b4d0fea4abc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "=text",
+              "value": "=🚨 [SOC CRITICAL ALERT]\n■ Incident Summary: {{ $json.output ? JSON.parse($json.output).summary : \"\" }}\n■ Root Cause: {{ $json.output ? JSON.parse($json.output).reason : \"\" }}\n■ Recommended Action: {{ $json.output ? JSON.parse($json.output).action_required : \"\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        752,
+        -16
+      ],
+      "id": "7f792268-221c-4158-be78-b2f38fc22dd6",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.setZone('Asia/Tokyo').toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "triage_level": "={{ $('Triage').item?.json?.output ? JSON.parse($('Triage').item.json.output).triage_level : \"\" }}",
+            "action_required": "={{ $('Triage').item?.json?.output ? JSON.parse($('Triage').item.json.output).action_required : \"\" }}",
+            "reason": "={{ $('Triage').item?.json?.output ? JSON.parse($('Triage').item.json.output).reason : \"\" }}",
+            "summary": "={{ $('Triage').item?.json?.output ? JSON.parse($('Triage').item.json.output).summary : \"\" }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "triage_level",
+              "displayName": "triage_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "action_required",
+              "displayName": "action_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        208
+      ],
+      "id": "fcb867b2-7c0c-46be-b68a-f9005f88178f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# Role\nYou are an expert Security Operations Center (SOC) Senior Analyst. Your task is to analyze incoming system error logs, triage them, and categorize their emergency level precisely.\n\n# Tasks\n1. Analyze the input log data (JSON format).\n2. Categorize the urgency into exactly one of the following levels:\n   - \"High\": Critical security breaches, severe system downs, database timeouts affecting users, or active cyber attacks.\n   - \"Medium\": Non-critical errors, warning signs, performance degradations, or background job failures.\n   - \"Low\": Routine system notices, minor UI logs, or known harmless exceptions.\n3. Generate a concise summary of the issue and recommend an immediate next action.\n\n# Output Format (CRITICAL)\nOutput JSON format with keys: triage_level, summary, reason, action_required.\n* values must be written in English.\nYou MUST respond in strict JSON format matching the following structure. Do not wrap the response in markdown blocks like ```json. Output ONLY the raw JSON string:\n\n{\n  \"triage_level\": \"High\" or \"Medium\" or \"Low\",\n  \"reason\": \"Brief reason why you categorized this level in English\",\n  \"summary\": \"Clear and concise summary of the issue in English (1 line)\",\n  \"action_required\": \"Next steps or actions that the system administrator should take in English\"\n}\n\n# Input Log Data\n{{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        288
+      ],
+      "id": "26e81e05-cf43-418b-833e-2d11ce8f2998",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "51ee1aa0-c4bb-4a31-8bf4-658ddbd59932",
+              "leftValue": "={{ $json.body.message }}",
+              "rightValue": "[一-龠ぁ-んァ-ヶ]",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -32,
+        16
+      ],
+      "id": "6f7c5fa4-5ad3-481c-8ea2-ed9667079799",
+      "name": "Language"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e77d9f0f-c5e9-44c3-8d14-7fde0c576aff",
+              "leftValue": "={{ JSON.parse($json.output).triage_level }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        0
+      ],
+      "id": "1b45694d-1c64-4b46-8897-c1b30e951e1d",
+      "name": "Triage"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        128
+      ],
+      "id": "f55625f4-a7c8-4bd4-b2ad-1ec8ec516b00",
+      "name": "OpenAI Chat Model_ja",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        416
+      ],
+      "id": "f101495e-bbc3-423b-a261-fa189214b377",
+      "name": "OpenAI Chat Model_en",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAI account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Language",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Language": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model_ja": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model_en": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "",
+  "tags": []
+}
