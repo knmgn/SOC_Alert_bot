@@ -7,30 +7,32 @@
 
 ## Demo
 
-<!--
-  Drop a screen recording of the workflow (a `.mp4` or `.mov`) into `assets/`
-  and the player below will pick it up automatically on GitHub.
--->
-
 <p align="center">
-  <a href="assets/demo.mp4">
-    <img src="https://img.shields.io/badge/▶_Watch_the_Demo-Click_to_Play-1f6feb?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the demo" />
+  <a href="https://drive.google.com/file/d/1o6h5AwvcdFDCLQbAvrmDJXERWei_C6Qk/view?usp=sharing">
+    <img src="assets/demo-thumbnail.jpg" alt="SOC_Alert_bot — click to watch the demo on Google Drive" width="820" />
   </a>
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center">
-      <video src="assets/demo.mp4" controls width="720" muted playsinline poster="assets/demo-thumbnail.png">
-        Your browser does not support the HTML5 video tag.
-        Download the demo here:
-        <a href="assets/demo.mp4">assets/demo.mp4</a>
-      </video>
-      <br/>
-      <sub><i>Place your <code>demo.mp4</code> / <code>demo.mov</code> in <code>assets/</code> to enable inline playback.</i></sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://drive.google.com/file/d/1o6h5AwvcdFDCLQbAvrmDJXERWei_C6Qk/view?usp=sharing">
+    <img src="https://img.shields.io/badge/▶_Watch_the_Demo-Google_Drive-1f6feb?style=for-the-badge&logo=googledrive&logoColor=white" alt="Watch the demo on Google Drive" />
+  </a>
+  &nbsp;
+  <a href="assets/demo.mp4">
+    <img src="https://img.shields.io/badge/⤓_Local_MP4-assets/demo.mp4-2ea44f?style=for-the-badge&logo=files&logoColor=white" alt="Local MP4 in the repo" />
+  </a>
+</p>
+
+<details>
+  <summary><sub>Inline player (renders on browsers that support HTML5 <code>&lt;video&gt;</code>)</sub></summary>
+
+  <p align="center">
+    <video src="assets/demo.mp4" controls width="820" muted playsinline poster="assets/demo-thumbnail.jpg">
+      Your browser does not support the HTML5 video tag.
+      Download the demo here: <a href="assets/demo.mp4">assets/demo.mp4</a>
+    </video>
+  </p>
+</details>
 
 ---
 
