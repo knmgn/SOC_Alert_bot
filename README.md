@@ -1,7 +1,7 @@
 # SOC_Alert_bot
 
 > **An AI-powered, self-hosted SOC log triage & alerting pipeline built on n8n.**
-> Ingest raw system logs over HTTP, let GPT-4o-mini classify their severity in the right language, archive every event to Google Sheets, and page on-call engineers via Slack — only when it actually matters.
+> Ingest raw system logs over HTTP, let GPT-6 Luna classify their severity in the right language, archive every event to Google Sheets, and page on-call engineers via Slack — only when it actually matters.
 
 ---
 
@@ -60,7 +60,7 @@ The entire pipeline lives inside an [n8n](https://n8n.io/) workflow (`SOC_Alert_
 
 - a **`POST` Webhook** as the ingestion interface,
 - a **Regex-based language router** (no keyword dictionaries, no third-party language SDKs),
-- **two locale-specialized OpenAI Agents** (Japanese / English) that share a single LLM (`gpt-4o-mini`),
+- **two locale-specialized OpenAI Agents** (Japanese / English) that share a single LLM (`gpt-6-luna`),
 - a **deterministic JSON post-processor** powered by n8n Expressions,
 - **Google Sheets** as a zero-ops incident database, and
 - **Slack** as a real-time pager for `High` severity events only.
@@ -107,7 +107,7 @@ The result: a free-tier, vendor-light SOC triage layer that you can stand up nex
                                      ▼                ▼
                        ┌───────────────────┐  ┌───────────────────┐
                        │  AI Agent (JP)    │  │  AI Agent (EN)    │
-                       │  gpt-4o-mini      │  │  gpt-4o-mini      │
+                       │  gpt-6-luna       │  │  gpt-6-luna       │
                        │  → JSON string    │  │  → JSON string    │
                        └─────────┬─────────┘  └─────────┬─────────┘
                                  └────────────┬─────────┘
@@ -134,7 +134,7 @@ The result: a free-tier, vendor-light SOC triage layer that you can stand up nex
 | `Language` | `n8n-nodes-base.if` | Regex-based JP / EN routing |
 | `AI Agent` | `@n8n/n8n-nodes-langchain.agent` | Japanese SOC analyst persona |
 | `AI Agent1` | `@n8n/n8n-nodes-langchain.agent` | English SOC analyst persona |
-| `OpenAI Chat Model_ja` / `_en` | `@n8n/n8n-nodes-langchain.lmChatOpenAi` | `gpt-4o-mini` backing both agents |
+| `OpenAI Chat Model_ja` / `_en` | `@n8n/n8n-nodes-langchain.lmChatOpenAi` | `gpt-6-luna` backing both agents |
 | `Triage` | `n8n-nodes-base.if` | Merge point + `triage_level == "High"` gate |
 | `HTTP Request` | `n8n-nodes-base.httpRequest` | Slack incoming webhook (Critical only) |
 | `Append row in sheet` | `n8n-nodes-base.googleSheets` | JST-stamped append to the incident sheet |
@@ -168,7 +168,7 @@ The result: a free-tier, vendor-light SOC triage layer that you can stand up nex
 ## Prerequisites
 
 - A reachable **self-hosted n8n** instance (Docker, Render, Railway, Fly.io, or your own VPS — anything that exposes the webhook URL).
-- An **OpenAI API key** with access to `gpt-4o-mini`.
+- An **OpenAI API key** with access to `gpt-6-luna`.
 - A **Google account** with the Google Sheets API enabled, and a sheet containing the following header row:
 
   ```text
